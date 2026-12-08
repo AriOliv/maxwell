@@ -63,6 +63,17 @@ Unofficial project, not affiliated with UGREEN.
   </picture>
 </p>
 
+**Shortcuts and launchers**
+
+`maxwell://` links work from Shortcuts, Raycast, Alfred or Terminal (`open -g maxwell://…`):
+
+| Link | Does |
+|---|---|
+| `maxwell://noise/cancelling` | Noise cancelling (add `/adaptive`, `/light`, `/medium` or `/deep`) |
+| `maxwell://noise/transparency` · `maxwell://noise/off` | Transparency or off |
+| `maxwell://eq/toggle` | EQ on/off (also `/on`, `/off`) |
+| `maxwell://stage/toggle` | Sound stage on/off (also `/on`, `/off`) |
+
 ## Requirements
 
 - macOS 14.2 or later (Apple silicon or Intel).

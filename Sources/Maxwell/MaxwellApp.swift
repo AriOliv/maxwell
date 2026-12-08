@@ -1,6 +1,9 @@
 import AppKit
 import MaxwellCore
+import OSLog
 import SwiftUI
+
+private let log = Logger(subsystem: "dev.maxwell.app", category: "app")
 
 @main
 struct MaxwellApp: App {
@@ -48,6 +51,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if CommandLine.arguments.contains("--notch-preview") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [hud] in hud.preview() }
         }
+    }
+
+    /// `maxwell://` links, for Shortcuts, Raycast or a keyboard launcher:
+    /// `noise/off`, `noise/transparency`, `noise/cancelling[/adaptive|light|medium|deep]`,
+    /// `eq/on|off|toggle`, `stage/on|off|toggle`.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.scheme == "maxwell" { handle(url) }
+    }
+
+    private func handle(_ url: URL) {
+        let parts = ([url.host].compactMap { $0 } + url.pathComponents.filter { $0 != "/" }).map { $0.lowercased() }
+        guard let target = parts.first else { return }
+        let arg = parts.dropFirst().first
+        func flag(_ current: Bool) -> Bool? {
+            switch arg { case "on": true; case "off": false; case "toggle", nil: !current; default: nil }
+        }
+        switch target {
+        case "noise":
+            guard let mode = arg.flatMap(NoiseMode.init(rawValue:)) else { break }
+            let depth = parts.dropFirst(2).first.flatMap(AncDepth.init(rawValue:))
+                ?? model.headphones.state.noise?.depth ?? .adaptive
+            model.headphones.setNoise(NoiseControl(mode: mode, depth: depth))
+        case "eq":
+            if let on = flag(model.eqEnabled) { model.eqEnabled = on }
+        case "stage":
+            if let on = flag(model.stage.isEnabled) { model.editStage { $0.isEnabled = on } }
+        default: break
+        }
+        log.info("handled \(url.absoluteString, privacy: .public)")
     }
 
     /// Double-clicking Maxwell.app again (Finder, Launchpad, Spotlight) brings the window back.

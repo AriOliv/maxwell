@@ -56,6 +56,11 @@ init `0xFFFF`).
 | `12` | Spatial audio | 0/1 | |
 | `13` | Wear detection | 0/1 | Not in the state frame |
 
+**Observed:** when the noise mode changes, the headphones lower the music for a few seconds and
+bring it back. This happens in the firmware: the Mac's A2DP stream keeps going without gaps
+(checked in bluetoothd's link reports), and no volume change reaches the Mac. No command to turn
+this off is known.
+
 ### Noise control byte
 
 High nibble = ANC strength, low nibble = mode.
