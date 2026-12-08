@@ -190,9 +190,15 @@ public struct UgreenFrameParser {
     public init() {}
 
     public mutating func feed(_ bytes: [UInt8]) -> [UgreenEvent] {
+        feedTagged(bytes).map(\.event)
+    }
+
+    /// Like `feed`, but marks events that came from unsolicited reports (`85 86 87`), i.e. the
+    /// user pressed a button on the headphones or their state changed on its own.
+    public mutating func feedTagged(_ bytes: [UInt8]) -> [(event: UgreenEvent, isReport: Bool)] {
         buffer.append(contentsOf: bytes)
         if buffer.count > 4096 { buffer.removeFirst(buffer.count - 4096) }
-        var events: [UgreenEvent] = []
+        var events: [(event: UgreenEvent, isReport: Bool)] = []
         var i = 0
         scan: while i + 5 <= buffer.count {
             let h = (buffer[i], buffer[i + 1], buffer[i + 2])
@@ -201,7 +207,7 @@ public struct UgreenFrameParser {
                 let cmd = buffer[i + 4]
                 let total = 5 + Self.reportPayloadLength(cmd)
                 guard i + total <= buffer.count else { break scan }
-                events += Self.decodeReport(cmd: cmd, payload: Array(buffer[(i + 5)..<(i + total)]))
+                events += Self.decodeReport(cmd: cmd, payload: Array(buffer[(i + 5)..<(i + total)])).map { ($0, true) }
                 i += total
             } else if h == (0xDD, 0xEE, 0xFF) {
                 // DD EE FF | cmd | status | len | payload | crc16 LE
@@ -211,7 +217,7 @@ public struct UgreenFrameParser {
                 guard i + total <= buffer.count else { break scan }
                 let expected = UInt16(buffer[i + total - 2]) | (UInt16(buffer[i + total - 1]) << 8)
                 if CRC16.modbus(buffer[(i + 3)..<(i + total - 2)]) != expected { crcErrors += 1 }
-                events += Self.decodeResponse(cmd: buffer[i + 3], payload: Array(buffer[(i + 6)..<(i + 6 + len)]))
+                events += Self.decodeResponse(cmd: buffer[i + 3], payload: Array(buffer[(i + 6)..<(i + 6 + len)])).map { ($0, false) }
                 i += total
             } else {
                 i += 1

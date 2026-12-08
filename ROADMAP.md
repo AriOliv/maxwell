@@ -3,7 +3,11 @@
 Ideas and plans, with what we already know about whether each one is possible. Nothing here
 has a date.
 
-## 1. Spatial sound stage: drag the source on screen
+## 1. Spatial sound stage: drag the source on screen ✅ Done
+
+**Shipped:** the *Sound stage* tab. Left and right are two sources in `AUSpatialMixer` (personalized
+HRTF when available, HRTFHQ otherwise), with presets, a Room slider, height, mirror mode and A/B.
+What follows is the original plan.
 
 **Goal:** an interactive map with your head in the middle. Drag the sound source (or the left and
 right "speakers") around it, and the headphones play it from there: in front, behind, far away,
@@ -26,7 +30,11 @@ headphones):
 - A generic HRTF sounds convincing to some people and not to others. Consider loading
   personal SOFA files later.
 
-## 2. Notch HUD (Dynamic Island style)
+## 2. Notch HUD (Dynamic Island style) ✅ Done
+
+**Shipped:** connection, noise mode (also from the headphones' button), preset, EQ/stage and low
+battery, with quick controls on hover. Still open: the fallback pill on Macs without a notch is
+untested. What follows is the original plan.
 
 Macs have no Dynamic Island and no public API for the notch. Apps like this draw a borderless
 panel that grows out of the notch. Several open-source apps do this.

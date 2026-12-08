@@ -13,6 +13,8 @@ final class AppModel: ObservableObject {
     @Published var eqEnabled = true { didSet { persist(); applyAudio() } }
     /// Hold-to-compare: temporarily hear the unprocessed sound.
     @Published var comparing = false { didSet { applyAudio() } }
+    @Published var stage = SoundStage.default { didSet { persist(); applyAudio() } }
+    @Published var showsNotchHUD = true { didSet { persist() } }
     @Published var appliesToAllDevices = false {
         didSet { persist(); if !demo { engine.appliesToAllDevices = appliesToAllDevices } }
     }
@@ -38,6 +40,10 @@ final class AppModel: ObservableObject {
         }
         if defaults.object(forKey: "eqEnabled") != nil { eqEnabled = defaults.bool(forKey: "eqEnabled") }
         appliesToAllDevices = defaults.bool(forKey: "appliesToAllDevices")
+        if let data = defaults.data(forKey: "soundStage"), let saved = try? JSONDecoder().decode(SoundStage.self, from: data) {
+            stage = saved
+        }
+        if defaults.object(forKey: "showsNotchHUD") != nil { showsNotchHUD = defaults.bool(forKey: "showsNotchHUD") }
         if !demo { engine.appliesToAllDevices = appliesToAllDevices }
         loading = false
 
@@ -122,7 +128,22 @@ final class AppModel: ObservableObject {
 
     func applyAudio() {
         guard !loading, !demo else { return }
-        engine.update(enabled: eqEnabled, preset: selectedPreset, bypassed: comparing)
+        engine.update(eqEnabled: eqEnabled, preset: selectedPreset, bypassed: comparing, stage: stage)
+    }
+
+    // MARK: Sound stage
+
+    func applyStagePreset(_ preset: SoundStage.Preset) {
+        var s = preset.stage
+        s.isEnabled = true
+        stage = s
+    }
+
+    func editStage(_ change: (inout SoundStage) -> Void) {
+        var s = stage
+        change(&s)
+        s.presetName = nil
+        stage = s
     }
 
     func quit() {
@@ -138,6 +159,8 @@ final class AppModel: ObservableObject {
         defaults.set(selectedPresetID.uuidString, forKey: "selectedPreset")
         defaults.set(eqEnabled, forKey: "eqEnabled")
         defaults.set(appliesToAllDevices, forKey: "appliesToAllDevices")
+        if let data = try? JSONEncoder().encode(stage) { defaults.set(data, forKey: "soundStage") }
+        defaults.set(showsNotchHUD, forKey: "showsNotchHUD")
     }
 }
 
@@ -160,6 +183,9 @@ extension AppModel {
         ])
         userPresets = [preset]
         selectedPresetID = preset.id
+        var st = SoundStage.presets[0].stage
+        st.isEnabled = true
+        stage = st
         headphones.loadDemo()
         engine.loadDemo()
     }

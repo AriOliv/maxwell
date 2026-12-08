@@ -21,6 +21,7 @@ struct MaxwellApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model = AppModel(demo: Screenshots.requested)
+    let hud = NotchHUD()
     private var window: NSWindow?
 
     /// SwiftUI wraps the app delegate, so keep our own reference instead of casting NSApp.delegate.
@@ -32,13 +33,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if CommandLine.arguments.contains("--spatial-check") {
+            Self.runSpatialCheck()
+            exit(0)
+        }
         if Screenshots.requested {
             model.loadDemo()
-            Screenshots.render(model: model)
+            Screenshots.render(model: model, hud: hud)
             NSApp.terminate(nil)
             return
         }
+        hud.attach(to: model)
         showMainWindow()
+        if CommandLine.arguments.contains("--notch-preview") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [hud] in hud.preview() }
+        }
     }
 
     /// Double-clicking Maxwell.app again (Finder, Launchpad, Spotlight) brings the window back.
@@ -70,6 +79,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         // Back to a menu bar–only app.
         NSApp.setActivationPolicy(.accessory)
+    }
+
+    /// Renders noise through the spatial mixer at a few positions and prints the ear levels.
+    static func runSpatialCheck() {
+        let r = SpatialRenderer()
+        do { try r.prepare(sampleRate: 48_000) } catch { print("prepare failed: \(error.localizedDescription)"); return }
+        print("algorithm: \(r.algorithmName)")
+        for (label, az) in [("front", 0.0), ("right", 90.0), ("left", -90.0), ("behind", 180.0)] {
+            let lv = r.earLevels(source: SpeakerPosition(azimuth: az, distance: 1))
+            print(String(format: "%-7@ az %+4.0f  L %6.1f dB  R %6.1f dB  R-L %+5.1f dB", label as NSString, az, lv.left, lv.right, lv.right - lv.left))
+        }
+        let near = r.earLevels(source: SpeakerPosition(azimuth: 0, distance: 0.5))
+        let far = r.earLevels(source: SpeakerPosition(azimuth: 0, distance: 4))
+        print(String(format: "distance 0.5 m → 4 m: %+.1f dB", (far.left + far.right - near.left - near.right) / 2))
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

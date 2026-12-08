@@ -23,6 +23,8 @@ final class SystemEQEngine: ObservableObject {
     @Published private(set) var looksBlocked = false
 
     let processor = EQProcessor()
+    let spatial = SpatialRenderer()
+    @Published private(set) var spatialAvailable = true
 
     /// Which output devices get the EQ. Default: only the Max 5c.
     var appliesToAllDevices = false { didSet { scheduleReconcile() } }
@@ -30,6 +32,8 @@ final class SystemEQEngine: ObservableObject {
     private var wantsRunning = false
     private var preset: EQPreset?
     private var bypassed = false
+    private var eqEnabled = false
+    private var stage = SoundStage.default
 
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
@@ -40,7 +44,6 @@ final class SystemEQEngine: ObservableObject {
     private let ioQueue = DispatchQueue(label: "dev.maxwell.io", qos: .userInteractive)
     private var reconcileWork: DispatchWorkItem?
     private var ticks = 0
-    private var silentTicks = 0
     private var watchdog: Timer?
     private var listenersInstalled = false
 
@@ -50,10 +53,13 @@ final class SystemEQEngine: ObservableObject {
 
     // MARK: Public API
 
-    func update(enabled: Bool, preset: EQPreset?, bypassed: Bool) {
+    func update(eqEnabled: Bool, preset: EQPreset?, bypassed: Bool, stage: SoundStage) {
         installListenersIfNeeded()
         self.preset = preset
         self.bypassed = bypassed
+        self.eqEnabled = eqEnabled
+        self.stage = stage
+        let enabled = eqEnabled || stage.isEnabled
         let changedIntent = enabled != wantsRunning
         wantsRunning = enabled
         pushConfiguration()
@@ -66,7 +72,10 @@ final class SystemEQEngine: ObservableObject {
 
     private func pushConfiguration() {
         let rate = runningDevice != kAudioObjectUnknown ? max(CA.nominalSampleRate(of: aggregateID), 8_000) : 48_000
-        processor.configure(preset: preset, sampleRate: rate, active: wantsRunning && !bypassed)
+        processor.configure(preset: preset, sampleRate: rate, active: wantsRunning && eqEnabled && !bypassed)
+        var effective = stage
+        effective.isEnabled = wantsRunning && stage.isEnabled && !bypassed
+        spatial.apply(effective)
     }
 
     private func scheduleReconcile(delay: TimeInterval = 0.25) {
@@ -144,27 +153,37 @@ final class SystemEQEngine: ObservableObject {
         aggregateID = agg
 
         pushConfigurationFor(aggregate: agg)
-        procID = try Self.installIOProc(on: agg, queue: ioQueue, processor: processor)
+        do {
+            try spatial.prepare(sampleRate: max(CA.nominalSampleRate(of: agg), 8_000))
+            spatialAvailable = true
+        } catch {
+            spatial.dispose()
+            spatialAvailable = false
+            log.error("spatial mixer unavailable: \(error.localizedDescription, privacy: .public)")
+        }
+        pushConfiguration()
+        procID = try Self.installIOProc(on: agg, queue: ioQueue, processor: processor, spatial: spatial)
         try caCheck(AudioDeviceStart(agg, procID), "Start audio")
         runningDevice = device
         runningDeviceUID = outputUID
-        silentTicks = 0
-        looksBlocked = false
+        processor.meters[0] = 0
+        installOverloadListener(agg)
         startWatchdog(own: own)
     }
 
     private func pushConfigurationFor(aggregate: AudioObjectID) {
         let rate = max(CA.nominalSampleRate(of: aggregate), 8_000)
         processor.reset()
-        processor.configure(preset: preset, sampleRate: rate, active: wantsRunning && !bypassed)
+        processor.configure(preset: preset, sampleRate: rate, active: wantsRunning && eqEnabled && !bypassed)
     }
 
     /// Built outside the main actor so the real-time block carries no actor isolation.
     private nonisolated static func installIOProc(on device: AudioObjectID, queue: DispatchQueue,
-                                                  processor: EQProcessor) throws -> AudioDeviceIOProcID? {
+                                                  processor: EQProcessor, spatial: SpatialRenderer) throws -> AudioDeviceIOProcID? {
         var id: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcIDWithBlock(&id, device, queue) { _, input, _, output, _ in
             processor.render(input: input, output: output)
+            spatial.process(output)
         }
         try caCheck(status, "Install audio callback")
         return id
@@ -174,6 +193,11 @@ final class SystemEQEngine: ObservableObject {
         watchdog?.invalidate()
         watchdog = nil
         if aggregateID != kAudioObjectUnknown {
+            if let overloadListener {
+                var addr = CA.address(kAudioDeviceProcessorOverload)
+                AudioObjectRemovePropertyListenerBlock(aggregateID, &addr, .main, overloadListener)
+                self.overloadListener = nil
+            }
             if let procID {
                 AudioDeviceStop(aggregateID, procID)
                 AudioDeviceDestroyIOProcID(aggregateID, procID)
@@ -183,6 +207,7 @@ final class SystemEQEngine: ObservableObject {
         if tapID != kAudioObjectUnknown {
             AudioHardwareDestroyProcessTap(tapID)
         }
+        spatial.dispose()
         procID = nil
         aggregateID = AudioObjectID(kAudioObjectUnknown)
         tapID = AudioObjectID(kAudioObjectUnknown)
@@ -191,26 +216,86 @@ final class SystemEQEngine: ObservableObject {
         looksBlocked = false
     }
 
-    // MARK: Watchdog (permission / silent tap detection)
+    // MARK: Watchdog (self-healing + permission detection)
+    //
+    // macOS can leave a process tap delivering silence after the Bluetooth clock is re-anchored
+    // (changing the volume, switching modes) and the aggregate device overloads. Since the tap
+    // mutes the original audio, that means no sound at all. When audio is playing but the tap is
+    // silent or the callback stalls, rebuild the tap + aggregate. Retries back off so apps that
+    // play digital silence don't cause constant rebuilds.
+
+    private var silentSince: Date?
+    private var healBackoff: TimeInterval = 0.6
+    private var heardSignal = false
+    private var lastRenderCount: UInt64 = 0
+    private var overloadListener: AudioObjectPropertyListenerBlock?
 
     private func startWatchdog(own: AudioObjectID) {
-        watchdog = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        silentSince = nil
+        lastRenderCount = processor.renderCount.pointee
+        watchdog = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.watchdogTick(own: own) }
+        }
+    }
+
+    private func watchdogTick(own: AudioObjectID) {
+        guard procID != nil else { return }
+        let renders = processor.renderCount.pointee
+        let stalled = renders == lastRenderCount
+        lastRenderCount = renders
+        let inputPeak = processor.meters[0]
+        let playing = CA.othersArePlaying(except: own)
+
+        ticks += 1
+        if ticks % 20 == 1 {
+            log.info("levels in=\(inputPeak) out=\(self.processor.meters[1]) playing=\(playing) stalled=\(stalled)")
+        }
+
+        if !stalled && inputPeak > 0 {
+            silentSince = nil
+            healBackoff = 0.6
+            heardSignal = true
+            if looksBlocked { looksBlocked = false }
+            return
+        }
+        guard playing || stalled else { silentSince = nil; return }
+        let since = silentSince ?? Date()
+        silentSince = since
+        let silentFor = Date().timeIntervalSince(since)
+        // Never heard anything since launch and still silent: most likely the permission.
+        let blocked = !heardSignal && silentFor > 4
+        if blocked != looksBlocked { looksBlocked = blocked }
+        if silentFor >= healBackoff {
+            heal(reason: stalled ? "callback stalled" : "tap silent while audio plays")
+        }
+    }
+
+    /// Tear down and rebuild the tap and aggregate device.
+    private func heal(reason: String) {
+        log.info("rebuilding audio path: \(reason, privacy: .public) (next retry in \(self.healBackoff * 2)s)")
+        healBackoff = min(healBackoff * 2, 10)
+        silentSince = nil
+        stop()
+        reconcile()
+    }
+
+    private func installOverloadListener(_ aggregate: AudioObjectID) {
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                let inputPeak = self.processor.meters[0]
-                if inputPeak == 0, CA.othersArePlaying(except: own) {
-                    self.silentTicks += 1
-                } else {
-                    self.silentTicks = 0
+                log.info("audio overload on aggregate")
+                // Give it a moment to recover on its own, then check.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                    guard let self, self.procID != nil else { return }
+                    if self.processor.meters[0] == 0 && CA.othersArePlaying(except: CA.ownProcessObject()) {
+                        self.heal(reason: "overload left the tap silent")
+                    }
                 }
-                self.ticks += 1
-                if self.ticks % 5 == 1 {
-                    log.info("levels in=\(inputPeak) out=\(self.processor.meters[1]) othersPlaying=\(CA.othersArePlaying(except: own))")
-                }
-                let blocked = self.silentTicks >= 4
-                if blocked != self.looksBlocked { self.looksBlocked = blocked }
             }
         }
+        overloadListener = listener
+        var addr = CA.address(kAudioDeviceProcessorOverload)
+        AudioObjectAddPropertyListenerBlock(aggregate, &addr, .main, listener)
     }
 
     // MARK: Device listeners

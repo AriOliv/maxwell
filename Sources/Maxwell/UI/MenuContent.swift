@@ -9,6 +9,7 @@ struct MenuContent: View {
             HeaderCard()
             NoiseCard()
             EqualizerCard(openEditor: openEditor)
+            SoundStageCard(openEditor: { UserDefaults.standard.set("stage", forKey: "mainTab"); openEditor() })
             FeaturesCard()
             footer
         }
@@ -26,6 +27,8 @@ struct MenuContent: View {
             Spacer()
             Menu {
                 Toggle("Apply EQ to every output device", isOn: $model.appliesToAllDevices)
+                Toggle("Show headphone events at the notch", isOn: $model.showsNotchHUD)
+                Button("Preview notch") { AppDelegate.shared?.hud.preview() }
                 Divider()
                 Button("Reconnect headphones") { model.headphones.reconnect() }
                 Button("Sound & Bluetooth settings…") {

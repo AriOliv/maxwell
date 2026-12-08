@@ -114,3 +114,39 @@
 "%@ (custom)" = "%@ (meu)";
 "%@ copy" = "%@ cópia";
 "Open Maxwell…" = "Abrir o Maxwell…";
+
+/* Sound stage */
+"Sound stage" = "Palco sonoro";
+"Stage" = "Palco";
+"Drag the speakers around your head. Shift snaps to 15°." = "Arraste as caixas ao redor da sua cabeça. Shift encaixa a cada 15°.";
+"Front" = "Frente";
+"Behind" = "Atrás";
+"Presets" = "Presets";
+"Room" = "Sala";
+"Height" = "Altura";
+"Mirror left and right" = "Espelhar esquerda e direita";
+"ahead" = "à frente";
+"behind" = "atrás";
+"%lld° right" = "%lld° à direita";
+"%lld° left" = "%lld° à esquerda";
+"Speakers" = "Caixas de som";
+"Wide" = "Amplo";
+"Front Row" = "Primeira fila";
+"Hall" = "Salão";
+"Two speakers in front of you, like a desk setup." = "Duas caixas na sua frente, como numa mesa.";
+"A wider, more open stereo image." = "Estéreo mais largo e aberto.";
+"Close and in front, dry and detailed." = "Perto e na frente, seco e detalhado.";
+"Far away in a big room." = "Longe, numa sala grande.";
+"Speakers behind you." = "Caixas atrás de você.";
+"The headphones' own Spatial audio is on too, so the sound is processed twice." = "O áudio espacial do próprio fone também está ligado, então o som é processado duas vezes.";
+"Turn off headphones' Spatial audio" = "Desligar áudio espacial do fone";
+"macOS's spatial mixer couldn't start on this device." = "O mixer espacial do macOS não iniciou neste dispositivo.";
+"Binaural rendering with Apple's spatial mixer. No head tracking: the stage turns with your head." = "Renderização binaural com o mixer espacial da Apple. Sem rastreamento de cabeça: o palco gira junto com você.";
+
+/* Notch */
+"Show headphone events at the notch" = "Mostrar avisos do fone no notch";
+"Preview notch" = "Testar aviso no notch";
+"Disconnected" = "Desconectado";
+"Noise control off" = "Controle de ruído desligado";
+"Noise cancelling" = "Cancelamento de ruído";
+"Low battery" = "Bateria baixa";

@@ -8,6 +8,7 @@ struct EqualizerWindow: View {
     @State private var importError: String?
     @State private var renaming: EQPreset?
     @State private var renameText = ""
+    @AppStorage("mainTab") private var tab = "eq"
 
     var preset: EQPreset { model.selectedPreset }
 
@@ -27,7 +28,17 @@ struct EqualizerWindow: View {
             .padding(16)
             .frame(width: 330)
             Divider()
-            detail
+            VStack(spacing: 0) {
+                Picker("", selection: $tab) {
+                    Text("Equalizer").tag("eq")
+                    Text("Sound stage").tag("stage")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 280)
+                .padding(.top, 14)
+                if tab == "stage" { SoundStageEditor() } else { detail }
+            }
         }
         .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
         .frame(minWidth: 1140, minHeight: 600)

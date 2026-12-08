@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import IOBluetooth
 import MaxwellCore
@@ -192,9 +193,13 @@ final class HeadphoneLink: NSObject, ObservableObject {
         }
     }
 
+    /// Changes that came from the headphones themselves (button presses, battery reports).
+    let reports = PassthroughSubject<UgreenEvent, Never>()
+
     private func received(_ bytes: [UInt8]) {
-        for event in parser.feed(bytes) {
+        for (event, isReport) in parser.feedTagged(bytes) {
             state.apply(event)
+            if isReport { reports.send(event) }
         }
     }
 

@@ -1,8 +1,9 @@
 # Maxwell
 
 **A macOS menu bar app for the UGREEN HiTune Max 5c.** UGREEN has no Mac app. Maxwell gives you a
-system-wide parametric equalizer plus the headphones' own controls (noise cancelling, LDAC,
-battery…) in one window and a menu bar panel.
+system-wide parametric equalizer, a spatial sound stage you drag around your head, and the
+headphones' own controls (noise cancelling, LDAC, battery…) in one window, a menu bar panel and a
+notch HUD.
 
 Unofficial project, not affiliated with UGREEN.
 
@@ -22,6 +23,31 @@ Unofficial project, not affiliated with UGREEN.
 - Built-in presets (Clarity, Bass Boost, Vocal, Late Night, Treble Soften) and your own presets.
 - Import and export **AutoEQ / Equalizer APO** `ParametricEQ.txt` files.
 - Applies only while the Max 5c is the sound output. You can turn it on for every output device.
+- Self-healing audio path: if macOS stalls the audio (volume changes and Bluetooth mode switches
+  can do this), Maxwell rebuilds it within about a second instead of leaving you in silence.
+
+**Sound stage**
+- Move the left and right speakers around your head: in front, wide, far away, above or behind.
+  Shift snaps to 15°, and mirror mode keeps them symmetric.
+- Presets: Speakers, Wide, Front Row, Hall, Behind. A Room slider adds reflections.
+- Binaural rendering with Apple's spatial mixer (personalized HRTF when you have one set up in
+  iOS, a high-quality generic one otherwise). Hold **A/B** to compare with plain stereo.
+- No head tracking: the stage turns with your head.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/stage-dark.png">
+  <img alt="Sound stage: drag the speakers around your head" src="docs/screenshots/stage-light.png">
+</picture>
+
+**Notch HUD**
+- A small panel grows out of the notch when the headphones connect, the noise mode changes (also
+  from the button on the headphones), you switch presets, or the battery runs low.
+- Hover it for quick controls: noise mode, EQ and stage on/off.
+- Respects *Reduce motion*. Turn it off in the menu bar panel.
+
+<p align="center">
+  <img alt="Notch HUD with quick controls" src="docs/screenshots/notch-hover.png" width="620">
+</p>
 
 **Headphones** (over Bluetooth, no phone needed)
 - Battery level and firmware version.
@@ -81,7 +107,8 @@ swift run MaxwellSelfTest
 flowchart LR
     Apps[Apps: Music, Safari, Zoom…] -->|audio for the Max 5c| Tap[Core Audio process tap<br/>mutes the original]
     Tap --> EQ[EQProcessor<br/>biquad chain + headroom]
-    EQ --> Agg[Private aggregate device]
+    EQ --> Stage[SpatialRenderer<br/>AUSpatialMixer, HRTF]
+    Stage --> Agg[Private aggregate device]
     Agg --> HP[(HiTune Max 5c)]
     UI[Menu bar UI] -->|RFCOMM channel 1| HP
 ```
@@ -90,6 +117,8 @@ flowchart LR
   audio headed to the headphones and mutes the original. A private aggregate device plays the
   audio back through the EQ. Nothing is installed in the system, and quitting Maxwell restores
   the normal path.
+- **Sound stage**: each channel becomes a virtual source in Apple's `AUSpatialMixer`, rendered
+  binaurally for headphones, after the EQ.
 - **Filters** are RBJ Audio EQ Cookbook biquads, computed in double precision and real-time safe
   (no allocations or locks on the audio thread).
 - **Headphone controls** use the UGREEN/Jieli serial protocol over Bluetooth RFCOMM. See
@@ -122,7 +151,7 @@ docs/PROTOCOL.md        everything known about the headphones' protocol
 
 ## Roadmap
 
-Spatial sound stage you drag on screen, a notch HUD, and an iPhone app. See [ROADMAP.md](ROADMAP.md).
+The sound stage and the notch HUD are done. Next: an iPhone app. See [ROADMAP.md](ROADMAP.md).
 
 ## Credits
 
@@ -138,7 +167,8 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 ### Em português
 
 O Maxwell é um app de barra de menus para o **UGREEN HiTune Max 5c** no Mac. Ele traz um equalizador
-paramétrico para todo o sistema (arrastar a curva, presets, A/B, importar AutoEQ) e os controles do
-fone: bateria, cancelamento de ruído, LDAC, modo jogo, áudio espacial e multiponto. Para compilar,
+paramétrico para todo o sistema (arrastar a curva, presets, A/B, importar AutoEQ), um palco sonoro
+espacial (arraste as caixas de som ao redor da cabeça), um HUD no notch e os controles do fone:
+bateria, cancelamento de ruído, LDAC, modo jogo, áudio espacial e multiponto. Para compilar,
 rode `scripts/build-app.sh` e abra `build/Maxwell.app`. Se aparecer "O macOS está segurando os
 controles", clique em **Corrigir**: o app reconecta o fone para pegar o canal de controle.

@@ -34,6 +34,9 @@ public final class EQProcessor: @unchecked Sendable {
     /// Read by the UI for meters; torn reads are harmless.
     public let meters: UnsafeMutablePointer<Float>
 
+    /// Incremented on every render callback; lets the engine notice a stalled audio path.
+    public let renderCount: UnsafeMutablePointer<UInt64>
+
     public private(set) var sampleRate: Double = 48_000
 
     public init() {
@@ -55,11 +58,13 @@ public final class EQProcessor: @unchecked Sendable {
         outStrides.initialize(repeating: 1, count: Self.maxChannels)
         meters = .allocate(capacity: 3)
         meters.initialize(repeating: 0, count: 3)
+        renderCount = .allocate(capacity: 1)
+        renderCount.initialize(to: 0)
     }
 
     deinit {
         lock.deallocate(); pendingCoeffs.deallocate(); coeffs.deallocate(); state.deallocate()
-        inPtrs.deallocate(); outPtrs.deallocate(); inStrides.deallocate(); outStrides.deallocate(); meters.deallocate()
+        inPtrs.deallocate(); outPtrs.deallocate(); inStrides.deallocate(); outStrides.deallocate(); meters.deallocate(); renderCount.deallocate()
     }
 
     /// Main thread. `active == false` crossfades to the dry signal (bypass / A-B compare).
@@ -127,6 +132,7 @@ public final class EQProcessor: @unchecked Sendable {
 
     /// IO thread. Reads Float32 from `input` (tap), writes Float32 to `output` (device).
     public func render(input: UnsafePointer<AudioBufferList>, output: UnsafeMutablePointer<AudioBufferList>) {
+        renderCount.pointee &+= 1
         pullPending()
         let inList = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
         let outList = UnsafeMutableAudioBufferListPointer(output)
