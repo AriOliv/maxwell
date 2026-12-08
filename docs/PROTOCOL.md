@@ -52,7 +52,7 @@ init `0xFFFF`).
 | `0C` | Voice prompt language | 0 English, 1 Chinese | |
 | `0D` | Connected devices | — | **observed**: sent unsolicited after connect; payload looks like `01 01` + the host's Bluetooth name in UTF-8. Not decoded. |
 | `0E` | Factory reset | `00` | Maxwell never sends this |
-| `11` | Prompt volume | 1–15 | |
+| `11` | Prompt volume | 0–15 | **observed**: `00` is accepted (status `01`) and mutes the voice prompts; the state frame then reports 0 |
 | `12` | Spatial audio | 0/1 | |
 | `13` | Wear detection | 0/1 | Not in the state frame |
 

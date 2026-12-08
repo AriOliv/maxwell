@@ -150,3 +150,9 @@
 "Noise control off" = "Controle de ruído desligado";
 "Noise cancelling" = "Cancelamento de ruído";
 "Low battery" = "Bateria baixa";
+
+/* Voice prompts */
+"Voice prompts" = "Avisos de voz";
+"Low" = "Baixo";
+"High" = "Alto";
+"The voice that announces modes and battery on the headphones. Off silences it." = "A voz do fone que anuncia modos e bateria. Desligado a silencia.";

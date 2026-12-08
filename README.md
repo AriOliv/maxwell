@@ -54,6 +54,7 @@ Unofficial project, not affiliated with UGREEN.
 - Noise control: off, transparency, or cancelling (adaptive, light, medium, deep).
 - Hi-Res audio (LDAC), low-latency game mode, spatial audio, multipoint.
 - The headphones' own eight EQ presets.
+- Voice prompts: off, low, medium or high. *Off* silences the voice that announces mode changes.
 
 <p align="center">
   <picture>

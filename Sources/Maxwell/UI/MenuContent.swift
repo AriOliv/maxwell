@@ -337,6 +337,20 @@ struct FeaturesCard: View {
                 .controlSize(.small)
             }
             .help("The headphones' own EQ. Maxwell's equalizer is applied on top of it.")
+            HStack {
+                Text("Voice prompts").font(.callout)
+                Spacer()
+                Picker("", selection: Binding(
+                    get: { PromptLevel(volume: link.state.promptVolume) },
+                    set: { link.setPromptVolume($0.volume) }
+                )) {
+                    ForEach(PromptLevel.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .controlSize(.small)
+            }
+            .help("The voice that announces modes and battery on the headphones. Off silences it.")
         }
         .disabled(!connected)
         .opacity(connected ? 1 : 0.5)
@@ -357,6 +371,21 @@ struct FeaturesCard: View {
         .opacity(disabled ? 0.45 : 1)
         .disabled(disabled)
     }
+}
+
+/// Voice prompt volume in four steps. The headphones take 0–15; 0 mutes them.
+enum PromptLevel: CaseIterable {
+    case off, low, medium, high
+    init(volume: Int?) {
+        switch volume ?? 9 {
+        case 0: self = .off
+        case 1...5: self = .low
+        case 6...10: self = .medium
+        default: self = .high
+        }
+    }
+    var volume: Int { switch self { case .off: 0; case .low: 4; case .medium: 9; case .high: 15 } }
+    var title: LocalizedStringKey { switch self { case .off: "Off"; case .low: "Low"; case .medium: "Medium"; case .high: "High" } }
 }
 
 /// Switch drawn in SwiftUI: always shows the accent color when on, even in inactive windows,

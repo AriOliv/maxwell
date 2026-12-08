@@ -258,7 +258,9 @@ final class SystemEQEngine: ObservableObject {
             if looksBlocked { looksBlocked = false }
             return
         }
-        guard playing || stalled else { silentSince = nil; return }
+        // macOS pauses the callback while nothing plays; silence or a stall only matters
+        // when another app is actually sending audio.
+        guard playing else { silentSince = nil; return }
         let since = silentSince ?? Date()
         silentSince = since
         let silentFor = Date().timeIntervalSince(since)
@@ -272,8 +274,8 @@ final class SystemEQEngine: ObservableObject {
 
     /// Tear down and rebuild the tap and aggregate device.
     private func heal(reason: String) {
-        log.info("rebuilding audio path: \(reason, privacy: .public) (next retry in \(self.healBackoff * 2)s)")
         healBackoff = min(healBackoff * 2, 10)
+        log.info("rebuilding audio path: \(reason, privacy: .public) (next retry in \(self.healBackoff)s)")
         silentSince = nil
         stop()
         reconcile()

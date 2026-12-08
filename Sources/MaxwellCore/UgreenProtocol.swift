@@ -133,7 +133,7 @@ public enum UgreenPacket {
     public static func setDualConnect(_ on: Bool) -> [UInt8] { encode(.dualConnect, [on ? 1 : 0]) }
     public static func setWearDetection(_ on: Bool) -> [UInt8] { encode(.wearDetection, [on ? 1 : 0]) }
     public static func setPromptVolume(_ level: Int) -> [UInt8] {
-        encode(.promptVolume, [UInt8(min(max(level, 1), 15))])
+        encode(.promptVolume, [UInt8(min(max(level, 0), 15))])  // 0 mutes the prompts
     }
 }
 
@@ -266,7 +266,7 @@ public struct UgreenFrameParser {
             if p.count > 5 { e.append(.dualConnect(p[5] == 1)) }
             if p.count > 6 { e.append(.gameMode(p[6] == 1)) }
             if p.count > 7 { e.append(.highQuality(p[7] == 1)) }
-            if p.count > 19, (1...15).contains(p[19]) { e.append(.promptVolume(Int(p[19]))) }
+            if p.count > 19, (0...15).contains(p[19]) { e.append(.promptVolume(Int(p[19]))) }
             if p.count > 20 { e.append(.spatialAudio(p[20] == 1)) }
             return e
         case .noiseControl: return [.noise(NoiseControl(rawValue: first))]
