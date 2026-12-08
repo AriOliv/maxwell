@@ -3,7 +3,6 @@ import SwiftUI
 
 struct MenuContent: View {
     @EnvironmentObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -18,13 +17,12 @@ struct MenuContent: View {
     }
 
     private func openEditor() {
-        openWindow(id: "equalizer")
-        NSApp.activate(ignoringOtherApps: true)
+        AppDelegate.shared?.showMainWindow()
     }
 
     private var footer: some View {
         HStack {
-            Button("Equalizer…", action: openEditor)
+            Button("Open Ouvido…", action: openEditor)
             Spacer()
             Menu {
                 Toggle("Apply EQ to every output device", isOn: $model.appliesToAllDevices)

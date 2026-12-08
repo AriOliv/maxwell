@@ -16,9 +16,21 @@ struct EqualizerWindow: View {
             sidebar
                 .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
         } detail: {
-            detail
+            HStack(alignment: .top, spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HeaderCard()
+                        NoiseCard()
+                        FeaturesCard()
+                    }
+                    .padding(16)
+                }
+                .frame(width: 320)
+                Divider()
+                detail
+            }
         }
-        .frame(minWidth: 820, minHeight: 560)
+        .frame(minWidth: 1140, minHeight: 600)
         .alert("Couldn't import", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(importError ?? "") }

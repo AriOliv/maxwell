@@ -40,7 +40,9 @@ scripts/build-app.sh          # creates build/Ouvido.app
 open build/Ouvido.app
 ```
 
-Drag `build/Ouvido.app` to `/Applications` to keep it. On first use, macOS asks for two permissions:
+Drag `build/Ouvido.app` to `/Applications` to keep it. Ouvido opens a window with every control
+(and a Dock icon while it's open) and also lives in the menu bar. On MacBooks with a notch, macOS
+hides menu bar icons that don't fit — open the app again from Finder or Spotlight to get the window back. On first use, macOS asks for two permissions:
 
 | Permission | Why |
 |---|---|

@@ -1,23 +1,74 @@
+import AppKit
 import OuvidoCore
 import SwiftUI
 
 @main
 struct OuvidoApp: App {
-    @StateObject private var model = AppModel()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent().environmentObject(model)
+            MenuContent().environmentObject(appDelegate.model)
         } label: {
-            MenuBarIcon(model: model)
+            MenuBarIcon(model: appDelegate.model)
         }
         .menuBarExtraStyle(.window)
+    }
+}
 
-        Window("Ouvido Equalizer", id: "equalizer") {
-            EqualizerWindow().environmentObject(model)
+/// Owns the model and the main window. The window is plain AppKit so it can always be
+/// reopened — even when the menu bar icon is hidden behind the notch.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let model = AppModel()
+    private var window: NSWindow?
+
+    /// SwiftUI wraps the app delegate, so keep our own reference instead of casting NSApp.delegate.
+    private(set) static weak var shared: AppDelegate?
+
+    override init() {
+        super.init()
+        AppDelegate.shared = self
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        showMainWindow()
+    }
+
+    /// Double-clicking Ouvido.app again (Finder, Launchpad, Spotlight) brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMainWindow()
+        return true
+    }
+
+    func showMainWindow() {
+        if window == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 700),
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                             backing: .buffered, defer: false)
+            w.title = "Ouvido"
+            w.contentView = NSHostingView(rootView: EqualizerWindow().environmentObject(model))
+            w.isReleasedWhenClosed = false
+            w.delegate = self
+            w.setFrameAutosaveName("OuvidoMainWindow")
+            if !w.setFrameUsingName("OuvidoMainWindow") { w.center() }
+            window = w
         }
-        .windowResizability(.contentMinSize)
-        .defaultSize(width: 900, height: 640)
+        // Show in the Dock and app switcher while the window is open.
+        NSApp.setActivationPolicy(.regular)
+        window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        // Back to a menu bar–only app.
+        NSApp.setActivationPolicy(.accessory)
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        model.engine.shutdown()
     }
 }
 
