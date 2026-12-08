@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Ouvido</string>
+    <key>CFBundleDisplayName</key><string>Ouvido</string>
+    <key>CFBundleIdentifier</key><string>dev.ouvido.app</string>
+    <key>CFBundleExecutable</key><string>Ouvido</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+    <key>CFBundleVersion</key><string>__BUILD__</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>pt-BR</string></array>
+    <key>LSMinimumSystemVersion</key><string>14.2</string>
+    <key>LSUIElement</key><true/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Ouvido talks to your UGREEN headphones to show battery and change noise control and sound settings.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Ouvido routes the sound going to your headphones through its equalizer. Nothing is recorded or sent anywhere.</string>
+</dict>
+</plist>

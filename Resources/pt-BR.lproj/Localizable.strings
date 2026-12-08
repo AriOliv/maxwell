@@ -1,0 +1,115 @@
+/* Ouvido — Português (Brasil) */
+
+/* Header */
+"Not paired with this Mac" = "Não pareado com este Mac";
+"Not connected" = "Desconectado";
+"Connecting…" = "Conectando…";
+"Connected" = "Conectado";
+"macOS is holding the controls" = "O macOS está segurando os controles";
+"Controls unavailable — tap to retry" = "Controles indisponíveis — toque para tentar de novo";
+"Fix" = "Corrigir";
+"Reconnects the headphones (audio pauses ~3 s) so Ouvido can reach their controls." = "Reconecta o fone (o áudio pausa ~3 s) para o Ouvido alcançar os controles.";
+"Try again" = "Tentar de novo";
+"Battery" = "Bateria";
+
+/* Noise control */
+"Noise control" = "Controle de ruído";
+"Off" = "Desligado";
+"Transparency" = "Ambiente";
+"Cancelling" = "Cancelamento";
+"Strength" = "Intensidade";
+"Adaptive" = "Adaptativo";
+"Light" = "Leve";
+"Medium" = "Médio";
+"Deep" = "Profundo";
+
+/* Equalizer card */
+"Equalizer" = "Equalizador";
+"Equalizer…" = "Equalizador…";
+"Double-click to edit" = "Clique duas vezes para editar";
+"New custom preset" = "Novo preset personalizado";
+"Hold to hear without EQ" = "Segure para ouvir sem EQ";
+"EQ off" = "EQ desligado";
+"Waiting for the headphones to be the sound output" = "Esperando o fone virar a saída de som";
+"Comparing: EQ bypassed" = "Comparando: EQ desativado";
+"Active · %@ · %@" = "Ativo · %@ · %@";
+"Audio is playing but Ouvido receives silence. Allow it under System Audio Recording." = "Há áudio tocando, mas o Ouvido recebe silêncio. Permita em Gravação de Áudio do Sistema.";
+"Open Privacy Settings" = "Abrir Privacidade";
+
+/* Headphone features */
+"Headphones" = "Fone";
+"Hi-Res audio (LDAC)" = "Áudio Hi-Res (LDAC)";
+"Best quality. Disables low latency and multipoint." = "Melhor qualidade. Desliga baixa latência e multiponto.";
+"Low-latency game mode" = "Modo jogo (baixa latência)";
+"Spatial audio" = "Áudio espacial";
+"Multipoint (two devices)" = "Multiponto (dois aparelhos)";
+"Built-in sound" = "Som do fone";
+"The headphones' own EQ. Ouvido's equalizer is applied on top of it." = "O EQ do próprio fone. O equalizador do Ouvido é aplicado por cima.";
+"Default" = "Padrão";
+"Jazz" = "Jazz";
+"Electronic" = "Eletrônica";
+"Pop" = "Pop";
+"Classical" = "Clássica";
+"Rock" = "Rock";
+"Bass" = "Graves";
+"Treble" = "Agudos";
+
+/* Footer menu */
+"Apply EQ to every output device" = "Aplicar EQ em qualquer saída de som";
+"Reconnect headphones" = "Reconectar fone";
+"Sound & Bluetooth settings…" = "Ajustes de Bluetooth…";
+"About Ouvido" = "Sobre o Ouvido";
+"Quit Ouvido" = "Sair do Ouvido";
+
+/* Built-in presets */
+"Flat" = "Neutro";
+"Clarity" = "Clareza";
+"Bass Boost" = "Mais graves";
+"Vocal" = "Voz";
+"Late Night" = "Volume baixo";
+"Treble Soften" = "Agudos suaves";
+"No processing. The headphones' own sound." = "Sem processamento. O som original do fone.";
+"Less boom, more detail. A starting point by ear, not a measured correction." = "Menos embolado, mais detalhe. Ponto de partida de ouvido, não uma correção medida.";
+"Deeper sub-bass without muddying the mids." = "Subgraves mais fundos sem embolar os médios.";
+"Brings voices forward: podcasts, calls, video." = "Destaca vozes: podcasts, chamadas, vídeos.";
+"Loudness contour: fuller sound at low volume." = "Curva de loudness: som mais cheio em volume baixo.";
+"Tames sibilance and fatigue on long sessions." = "Reduz sibilância e cansaço em sessões longas.";
+
+/* Equalizer window */
+"Ouvido Equalizer" = "Equalizador do Ouvido";
+"Built-in" = "Prontos";
+"My presets" = "Meus presets";
+"Edit any preset to make it yours." = "Edite qualquer preset para criar o seu.";
+"New 10-band preset" = "Novo preset de 10 bandas";
+"Import AutoEQ / Equalizer APO preset (ParametricEQ.txt)" = "Importar preset AutoEQ / Equalizer APO (ParametricEQ.txt)";
+"Duplicate" = "Duplicar";
+"Export…" = "Exportar…";
+"Rename…" = "Renomear…";
+"Delete" = "Apagar";
+"Rename preset" = "Renomear preset";
+"Name" = "Nome";
+"Cancel" = "Cancelar";
+"Rename" = "Renomear";
+"Your preset. Drag the points; double-click to add a band; hold Shift to snap." = "Seu preset. Arraste os pontos; clique duas vezes para criar uma banda; segure Shift para encaixar.";
+"Flat has no bands — it's the headphones' own sound." = "Neutro não tem bandas — é o som original do fone.";
+"Start a 10-band custom EQ" = "Começar um EQ de 10 bandas";
+"Preamp" = "Pré-amp";
+"Ouvido lowers the volume by the largest boost so the EQ never clips." = "O Ouvido baixa o volume pelo maior reforço para o EQ nunca distorcer.";
+"Add band" = "Nova banda";
+"Reset" = "Zerar";
+"Output level" = "Nível de saída";
+"Remove band" = "Remover banda";
+"On" = "Liga";
+"Type" = "Tipo";
+"Frequency" = "Frequência";
+"Gain" = "Ganho";
+"Peak" = "Pico";
+"Low shelf" = "Shelf grave";
+"High shelf" = "Shelf agudo";
+"Low-pass" = "Passa-baixa";
+"High-pass" = "Passa-alta";
+"Couldn't import" = "Não deu para importar";
+"Choose an AutoEQ or Equalizer APO ParametricEQ.txt file" = "Escolha um arquivo ParametricEQ.txt do AutoEQ ou Equalizer APO";
+"Custom" = "Personalizado";
+"%@ (custom)" = "%@ (meu)";
+"%@ copy" = "%@ cópia";
