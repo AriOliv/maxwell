@@ -120,6 +120,10 @@ docs/PROTOCOL.md        everything known about the headphones' protocol
   but the sound is narrowband, as in any app.
 - Maxwell controls one Max 5c. Other UGREEN models may use the same protocol but are untested.
 
+## Roadmap
+
+Spatial sound stage you drag on screen, a notch HUD, and an iPhone app. See [ROADMAP.md](ROADMAP.md).
+
 ## Credits
 
 - Protocol research: the [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) UGREEN driver.
