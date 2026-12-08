@@ -87,6 +87,10 @@ Examples: `A1` deep ANC, `D1` adaptive ANC, `D0` off, `B2` transparency (remembe
 → 60 %, deep ANC, default EQ, multipoint off, game off, LDAC off, prompt volume 9.
 Bytes 8 and 11 are unknown.
 
+**observed**: `AA BB CC 09 01 D2 …` (transparency) is answered with `DD EE FF 09 01 01 D2 …` and the
+next state frame shows `D2`; sending `A1` switches back to deep ANC. Writes are acknowledged
+with status `01` and the new value.
+
 ### Reports (`85 86 87`)
 
 | cmd | Meaning |
