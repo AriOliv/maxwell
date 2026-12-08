@@ -1,7 +1,7 @@
 import AppKit
 import Combine
 import Foundation
-import OuvidoCore
+import MaxwellCore
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -14,14 +14,18 @@ final class AppModel: ObservableObject {
     /// Hold-to-compare: temporarily hear the unprocessed sound.
     @Published var comparing = false { didSet { applyAudio() } }
     @Published var appliesToAllDevices = false {
-        didSet { persist(); engine.appliesToAllDevices = appliesToAllDevices }
+        didSet { persist(); if !demo { engine.appliesToAllDevices = appliesToAllDevices } }
     }
 
     private let defaults = UserDefaults.standard
     private var loading = true
     private var bag: Set<AnyCancellable> = []
 
-    init() {
+    /// Demo mode (screenshots): no Bluetooth, no audio, nothing saved.
+    let demo: Bool
+
+    init(demo: Bool = false) {
+        self.demo = demo
         if let data = defaults.data(forKey: "userPresets"),
            let presets = try? JSONDecoder().decode([EQPreset].self, from: data) {
             userPresets = presets
@@ -34,13 +38,14 @@ final class AppModel: ObservableObject {
         }
         if defaults.object(forKey: "eqEnabled") != nil { eqEnabled = defaults.bool(forKey: "eqEnabled") }
         appliesToAllDevices = defaults.bool(forKey: "appliesToAllDevices")
-        engine.appliesToAllDevices = appliesToAllDevices
+        if !demo { engine.appliesToAllDevices = appliesToAllDevices }
         loading = false
 
         // Re-publish nested objects so views observing only the model stay fresh.
         headphones.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
         engine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
 
+        guard !demo else { return }
         DispatchQueue.main.async { [weak self] in
             self?.headphones.start()
             self?.applyAudio()
@@ -116,7 +121,7 @@ final class AppModel: ObservableObject {
     // MARK: Audio
 
     func applyAudio() {
-        guard !loading else { return }
+        guard !loading, !demo else { return }
         engine.update(enabled: eqEnabled, preset: selectedPreset, bypassed: comparing)
     }
 
@@ -128,7 +133,7 @@ final class AppModel: ObservableObject {
     // MARK: Persistence
 
     private func persist() {
-        guard !loading else { return }
+        guard !loading, !demo else { return }
         if let data = try? JSONEncoder().encode(userPresets) { defaults.set(data, forKey: "userPresets") }
         defaults.set(selectedPresetID.uuidString, forKey: "selectedPreset")
         defaults.set(eqEnabled, forKey: "eqEnabled")
@@ -139,4 +144,23 @@ final class AppModel: ObservableObject {
 extension EQPreset {
     /// Built-in names and notes are translated; user preset names are shown as typed.
     var displayName: String { isBuiltIn ? Bundle.main.localizedString(forKey: name, value: name, table: nil) : name }
+}
+
+// MARK: - Demo data for screenshots
+
+extension AppModel {
+    func loadDemo() {
+        let preset = EQPreset(name: "My Max 5c", bands: [
+            EQBand(type: .lowShelf, frequency: 105, gain: -2.5, q: 0.7),
+            EQBand(frequency: 220, gain: -1.5, q: 1.2),
+            EQBand(frequency: 1_800, gain: 1.5, q: 1.0),
+            EQBand(frequency: 3_400, gain: 2.5, q: 1.6),
+            EQBand(frequency: 6_500, gain: -2.0, q: 3.0),
+            EQBand(type: .highShelf, frequency: 10_000, gain: 2.0, q: 0.7),
+        ])
+        userPresets = [preset]
+        selectedPresetID = preset.id
+        headphones.loadDemo()
+        engine.loadDemo()
+    }
 }

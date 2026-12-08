@@ -1,4 +1,4 @@
-import OuvidoCore
+import MaxwellCore
 import SwiftUI
 
 /// Frequency-response plot. Interactive mode: drag nodes, double-click to add a band.

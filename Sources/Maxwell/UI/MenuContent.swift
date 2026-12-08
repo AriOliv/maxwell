@@ -1,4 +1,4 @@
-import OuvidoCore
+import MaxwellCore
 import SwiftUI
 
 struct MenuContent: View {
@@ -22,7 +22,7 @@ struct MenuContent: View {
 
     private var footer: some View {
         HStack {
-            Button("Open Ouvido…", action: openEditor)
+            Button("Open Maxwell…", action: openEditor)
             Spacer()
             Menu {
                 Toggle("Apply EQ to every output device", isOn: $model.appliesToAllDevices)
@@ -32,8 +32,8 @@ struct MenuContent: View {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings")!)
                 }
                 Divider()
-                Link("About Ouvido", destination: URL(string: "https://github.com/AriOliv/ouvido")!)
-                Button("Quit Ouvido") { model.quit() }.keyboardShortcut("q")
+                Link("About Maxwell", destination: URL(string: "https://github.com/AriOliv/maxwell")!)
+                Button("Quit Maxwell") { model.quit() }.keyboardShortcut("q")
             } label: {
                 Image(systemName: "ellipsis.circle")
             }
@@ -82,7 +82,7 @@ struct HeaderCard: View {
             } else if link.connection == .blocked {
                 Button("Fix") { link.takeOverChannel() }
                     .controlSize(.small)
-                    .help("Reconnects the headphones (audio pauses ~3 s) so Ouvido can reach their controls.")
+                    .help("Reconnects the headphones (audio pauses ~3 s) so Maxwell can reach their controls.")
             } else if case .unavailable = link.connection {
                 Button { link.reconnect() } label: { Image(systemName: "arrow.clockwise") }
                     .buttonStyle(.borderless)
@@ -197,7 +197,7 @@ struct EqualizerCard: View {
                 Text("Equalizer").font(.subheadline.weight(.semibold))
                 Spacer()
                 CompareButton()
-                Toggle("", isOn: $model.eqEnabled).toggleStyle(.switch).controlSize(.small).labelsHidden()
+                Toggle("", isOn: $model.eqEnabled).toggleStyle(PillSwitchStyle()).labelsHidden()
             }
             CurveView(preset: model.selectedPreset, dimmed: !model.eqEnabled || model.comparing, compact: true, selectedBand: $noSelection)
                 .frame(height: 64)
@@ -218,7 +218,10 @@ struct EqualizerCard: View {
                     .help("New custom preset")
                 }
                 .padding(.vertical, 1)
+                .padding(.trailing, 24)
             }
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.88),
+                                         .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
             EngineStatusLine()
         }
     }
@@ -269,7 +272,7 @@ struct EngineStatusLine: View {
             }
             if model.engine.looksBlocked {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Audio is playing but Ouvido receives silence. Allow it under System Audio Recording.")
+                    Text("Audio is playing but Maxwell receives silence. Allow it under System Audio Recording.")
                         .font(.caption).fixedSize(horizontal: false, vertical: true)
                     Button("Open Privacy Settings") {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")!)
@@ -330,7 +333,7 @@ struct FeaturesCard: View {
                 .fixedSize()
                 .controlSize(.small)
             }
-            .help("The headphones' own EQ. Ouvido's equalizer is applied on top of it.")
+            .help("The headphones' own EQ. Maxwell's equalizer is applied on top of it.")
         }
         .disabled(!connected)
         .opacity(connected ? 1 : 0.5)
@@ -338,14 +341,37 @@ struct FeaturesCard: View {
 
     private func toggle(_ title: LocalizedStringKey, _ hint: LocalizedStringKey?, _ value: Bool?, disabled: Bool = false,
                         set: @escaping (Bool) -> Void) -> some View {
-        Toggle(isOn: Binding(get: { value ?? false }, set: set)) {
+        HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.callout)
                 if let hint { Text(hint).font(.caption2).foregroundStyle(.secondary) }
             }
+            Spacer(minLength: 12)
+            Toggle("", isOn: Binding(get: { value ?? false }, set: set))
+                .toggleStyle(PillSwitchStyle())
+                .labelsHidden()
         }
-        .toggleStyle(.switch)
-        .controlSize(.mini)
+        .opacity(disabled ? 0.45 : 1)
         .disabled(disabled)
+    }
+}
+
+/// Switch drawn in SwiftUI: always shows the accent color when on, even in inactive windows,
+/// and matches the chips and buttons around it.
+struct PillSwitchStyle: ToggleStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        let on = configuration.isOn
+        return Capsule()
+            .fill(on ? Color.accentColor : Color.primary.opacity(0.16))
+            .frame(width: 34, height: 20)
+            .overlay(alignment: on ? .trailing : .leading) {
+                Circle().fill(.white).shadow(color: .black.opacity(0.2), radius: 1, y: 0.5).padding(2)
+            }
+            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: on)
+            .contentShape(Capsule())
+            .onTapGesture { if isEnabled { configuration.isOn.toggle() } }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityValue(on ? "on" : "off")
     }
 }

@@ -1,4 +1,4 @@
-import OuvidoCore
+import MaxwellCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,24 +12,24 @@ struct EqualizerWindow: View {
     var preset: EQPreset { model.selectedPreset }
 
     var body: some View {
-        NavigationSplitView {
+        // Three plain columns: presets · headphone controls · EQ editor.
+        HStack(alignment: .top, spacing: 0) {
             sidebar
-                .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
-        } detail: {
-            HStack(alignment: .top, spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HeaderCard()
-                        NoiseCard()
-                        FeaturesCard()
-                    }
-                    .padding(16)
-                }
-                .frame(width: 320)
-                Divider()
-                detail
+                .frame(width: 210)
+                .background(Color.primary.opacity(0.03))
+            Divider()
+            VStack(alignment: .leading, spacing: 10) {
+                HeaderCard()
+                NoiseCard()
+                FeaturesCard()
+                Spacer(minLength: 0)
             }
+            .padding(16)
+            .frame(width: 330)
+            Divider()
+            detail
         }
+        .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
         .frame(minWidth: 1140, minHeight: 600)
         .alert("Couldn't import", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
             Button("OK", role: .cancel) {}
@@ -66,6 +66,7 @@ struct EqualizerWindow: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 2) {
                 Button { model.newCustomPreset() } label: { Image(systemName: "plus") }
@@ -105,7 +106,8 @@ struct EqualizerWindow: View {
                 }
                 Spacer()
                 CompareButton()
-                Toggle("EQ", isOn: $model.eqEnabled).toggleStyle(.switch)
+                Text("EQ").font(.callout.weight(.medium))
+                Toggle("", isOn: $model.eqEnabled).toggleStyle(PillSwitchStyle()).labelsHidden()
             }
 
             CurveView(preset: preset, interactive: true, dimmed: !model.eqEnabled || model.comparing,
@@ -129,7 +131,7 @@ struct EqualizerWindow: View {
                 Text(String(format: "%+.1f dB", preset.preamp)).font(.callout.monospacedDigit()).frame(width: 64, alignment: .leading)
                 Text(String(format: "Headroom %.1f dB", -preset.peakBoost()))
                     .font(.caption).foregroundStyle(.secondary)
-                    .help("Ouvido lowers the volume by the largest boost so the EQ never clips.")
+                    .help("Maxwell lowers the volume by the largest boost so the EQ never clips.")
                 Spacer()
                 OutputMeter(processor: model.engine.processor)
                 Button("Add band") {
@@ -225,7 +227,7 @@ struct BandRow: View {
             }
             .labelsHidden().frame(width: 110)
             HStack(spacing: 4) {
-                TextField("", value: bind(\.frequency), format: .number.precision(.fractionLength(0)))
+                TextField("", value: bind(\.frequency), format: .number.precision(.fractionLength(0)).grouping(.never))
                     .textFieldStyle(.roundedBorder).frame(width: 70)
                 Text("Hz").font(.caption).foregroundStyle(.secondary)
             }

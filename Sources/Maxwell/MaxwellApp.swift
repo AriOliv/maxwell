@@ -1,9 +1,9 @@
 import AppKit
-import OuvidoCore
+import MaxwellCore
 import SwiftUI
 
 @main
-struct OuvidoApp: App {
+struct MaxwellApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
@@ -20,7 +20,7 @@ struct OuvidoApp: App {
 /// reopened — even when the menu bar icon is hidden behind the notch.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let model = AppModel()
+    let model = AppModel(demo: Screenshots.requested)
     private var window: NSWindow?
 
     /// SwiftUI wraps the app delegate, so keep our own reference instead of casting NSApp.delegate.
@@ -32,10 +32,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if Screenshots.requested {
+            model.loadDemo()
+            Screenshots.render(model: model)
+            NSApp.terminate(nil)
+            return
+        }
         showMainWindow()
     }
 
-    /// Double-clicking Ouvido.app again (Finder, Launchpad, Spotlight) brings the window back.
+    /// Double-clicking Maxwell.app again (Finder, Launchpad, Spotlight) brings the window back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showMainWindow()
         return true
@@ -46,12 +52,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 700),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
-            w.title = "Ouvido"
+            w.title = "Maxwell"
+            w.titlebarAppearsTransparent = true
             w.contentView = NSHostingView(rootView: EqualizerWindow().environmentObject(model))
             w.isReleasedWhenClosed = false
             w.delegate = self
-            w.setFrameAutosaveName("OuvidoMainWindow")
-            if !w.setFrameUsingName("OuvidoMainWindow") { w.center() }
+            w.setFrameAutosaveName("MaxwellMainWindow")
+            if !w.setFrameUsingName("MaxwellMainWindow") { w.center() }
             window = w
         }
         // Show in the Dock and app switcher while the window is open.

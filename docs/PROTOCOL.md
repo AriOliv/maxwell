@@ -1,8 +1,8 @@
 # UGREEN HiTune Max 5c control protocol
 
-What Ouvido knows about the headphones' control channel. Most of it was first documented by
+What Maxwell knows about the headphones' control channel. Most of it was first documented by
 [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) (UGREEN driver, PR #6854).
-Ouvido is an independent Swift implementation; the notes marked **observed** come from
+Maxwell is an independent Swift implementation; the notes marked **observed** come from
 testing on macOS 26 with firmware 2.4.0.
 
 ## Transport
@@ -22,9 +22,9 @@ That takes RFCOMM channel 1, and any other open fails right away inside the stac
 When **the headphones** start the connection (power on, auto-reconnect), Braille is not
 connected and the channel is free.
 
-Workaround used by Ouvido: `closeConnection()`, wait for the link to drop, `openConnection()`,
+Workaround used by Maxwell: `closeConnection()`, wait for the link to drop, `openConnection()`,
 then open channel 1 immediately — before the Braille service gets to it. Audio pauses for
-about three seconds. Ouvido does this automatically once per connection when nothing is
+about three seconds. Maxwell does this automatically once per connection when nothing is
 playing, otherwise it shows a **Fix** button.
 
 ## Framing
@@ -51,7 +51,7 @@ init `0xFFFF`).
 | `0B` | Hi-Res (LDAC) | 0/1 | Turns game mode and multipoint off |
 | `0C` | Voice prompt language | 0 English, 1 Chinese | |
 | `0D` | Connected devices | — | **observed**: sent unsolicited after connect; payload looks like `01 01` + the host's Bluetooth name in UTF-8. Not decoded. |
-| `0E` | Factory reset | `00` | Ouvido never sends this |
+| `0E` | Factory reset | `00` | Maxwell never sends this |
 | `11` | Prompt volume | 1–15 | |
 | `12` | Spatial audio | 0/1 | |
 | `13` | Wear detection | 0/1 | Not in the state frame |
@@ -105,5 +105,5 @@ with status `01` and the new value.
 
 ## Custom EQ
 
-The headphones only offer the eight presets above over this protocol. Ouvido's parametric EQ
+The headphones only offer the eight presets above over this protocol. Maxwell's parametric EQ
 runs on the Mac (see the README), on top of whatever preset the headphones use.

@@ -1,9 +1,9 @@
 import Foundation
 import IOBluetooth
-import OuvidoCore
+import MaxwellCore
 import os
 
-private let log = Logger(subsystem: "dev.ouvido.app", category: "bluetooth")
+private let log = Logger(subsystem: "dev.maxwell.app", category: "bluetooth")
 
 /// Talks to the Max 5c's control channel (Jieli SPP over RFCOMM).
 @MainActor
@@ -224,6 +224,13 @@ final class HeadphoneLink: NSObject, ObservableObject {
     func setDualConnect(_ on: Bool) { command(UgreenPacket.setDualConnect(on), optimistic: .dualConnect(on)) }
     func setPromptVolume(_ v: Int) { command(UgreenPacket.setPromptVolume(v), optimistic: .promptVolume(v)) }
     func refresh() { send(UgreenPacket.getState()) }
+
+    func loadDemo() {
+        connection = .connected
+        deviceName = "HiTune Max 5c"
+        for e: UgreenEvent in [.battery(82), .noise(NoiseControl(mode: .cancelling, depth: .adaptive)), .devicePreset(.classic),
+                               .highQuality(true), .spatialAudio(false), .firmware("2.4.0")] { state.apply(e) }
+    }
 }
 
 extension HeadphoneLink: IOBluetoothRFCOMMChannelDelegate {

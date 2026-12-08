@@ -1,4 +1,4 @@
-/* Ouvido — Português (Brasil) */
+/* Maxwell — Português (Brasil) */
 
 /* Header */
 "Not paired with this Mac" = "Não pareado com este Mac";
@@ -8,7 +8,7 @@
 "macOS is holding the controls" = "O macOS está segurando os controles";
 "Controls unavailable — tap to retry" = "Controles indisponíveis — toque para tentar de novo";
 "Fix" = "Corrigir";
-"Reconnects the headphones (audio pauses ~3 s) so Ouvido can reach their controls." = "Reconecta o fone (o áudio pausa ~3 s) para o Ouvido alcançar os controles.";
+"Reconnects the headphones (audio pauses ~3 s) so Maxwell can reach their controls." = "Reconecta o fone (o áudio pausa ~3 s) para o Maxwell alcançar os controles.";
 "Try again" = "Tentar de novo";
 "Battery" = "Bateria";
 
@@ -33,7 +33,7 @@
 "Waiting for the headphones to be the sound output" = "Esperando o fone virar a saída de som";
 "Comparing: EQ bypassed" = "Comparando: EQ desativado";
 "Active · %@ · %@" = "Ativo · %@ · %@";
-"Audio is playing but Ouvido receives silence. Allow it under System Audio Recording." = "Há áudio tocando, mas o Ouvido recebe silêncio. Permita em Gravação de Áudio do Sistema.";
+"Audio is playing but Maxwell receives silence. Allow it under System Audio Recording." = "Há áudio tocando, mas o Maxwell recebe silêncio. Permita em Gravação de Áudio do Sistema.";
 "Open Privacy Settings" = "Abrir Privacidade";
 
 /* Headphone features */
@@ -44,7 +44,7 @@
 "Spatial audio" = "Áudio espacial";
 "Multipoint (two devices)" = "Multiponto (dois aparelhos)";
 "Built-in sound" = "Som do fone";
-"The headphones' own EQ. Ouvido's equalizer is applied on top of it." = "O EQ do próprio fone. O equalizador do Ouvido é aplicado por cima.";
+"The headphones' own EQ. Maxwell's equalizer is applied on top of it." = "O EQ do próprio fone. O equalizador do Maxwell é aplicado por cima.";
 "Default" = "Padrão";
 "Jazz" = "Jazz";
 "Electronic" = "Eletrônica";
@@ -58,8 +58,8 @@
 "Apply EQ to every output device" = "Aplicar EQ em qualquer saída de som";
 "Reconnect headphones" = "Reconectar fone";
 "Sound & Bluetooth settings…" = "Ajustes de Bluetooth…";
-"About Ouvido" = "Sobre o Ouvido";
-"Quit Ouvido" = "Sair do Ouvido";
+"About Maxwell" = "Sobre o Maxwell";
+"Quit Maxwell" = "Sair do Maxwell";
 
 /* Built-in presets */
 "Flat" = "Neutro";
@@ -69,14 +69,14 @@
 "Late Night" = "Volume baixo";
 "Treble Soften" = "Agudos suaves";
 "No processing. The headphones' own sound." = "Sem processamento. O som original do fone.";
-"Less boom, more detail. A starting point by ear, not a measured correction." = "Menos embolado, mais detalhe. Ponto de partida de ouvido, não uma correção medida.";
+"Less boom, more detail. A starting point by ear, not a measured correction." = "Menos embolado, mais detalhe. Ponto de partida de maxwell, não uma correção medida.";
 "Deeper sub-bass without muddying the mids." = "Subgraves mais fundos sem embolar os médios.";
 "Brings voices forward: podcasts, calls, video." = "Destaca vozes: podcasts, chamadas, vídeos.";
 "Loudness contour: fuller sound at low volume." = "Curva de loudness: som mais cheio em volume baixo.";
 "Tames sibilance and fatigue on long sessions." = "Reduz sibilância e cansaço em sessões longas.";
 
 /* Equalizer window */
-"Ouvido Equalizer" = "Equalizador do Ouvido";
+"Maxwell Equalizer" = "Equalizador do Maxwell";
 "Built-in" = "Prontos";
 "My presets" = "Meus presets";
 "Edit any preset to make it yours." = "Edite qualquer preset para criar o seu.";
@@ -94,7 +94,7 @@
 "Flat has no bands — it's the headphones' own sound." = "Neutro não tem bandas — é o som original do fone.";
 "Start a 10-band custom EQ" = "Começar um EQ de 10 bandas";
 "Preamp" = "Pré-amp";
-"Ouvido lowers the volume by the largest boost so the EQ never clips." = "O Ouvido baixa o volume pelo maior reforço para o EQ nunca distorcer.";
+"Maxwell lowers the volume by the largest boost so the EQ never clips." = "O Maxwell baixa o volume pelo maior reforço para o EQ nunca distorcer.";
 "Add band" = "Nova banda";
 "Reset" = "Zerar";
 "Output level" = "Nível de saída";
@@ -113,4 +113,4 @@
 "Custom" = "Personalizado";
 "%@ (custom)" = "%@ (meu)";
 "%@ copy" = "%@ cópia";
-"Open Ouvido…" = "Abrir o Ouvido…";
+"Open Maxwell…" = "Abrir o Maxwell…";

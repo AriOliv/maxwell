@@ -1,10 +1,10 @@
 import AudioToolbox
 import CoreAudio
 import Foundation
-import OuvidoCore
+import MaxwellCore
 import os
 
-private let log = Logger(subsystem: "dev.ouvido.app", category: "engine")
+private let log = Logger(subsystem: "dev.maxwell.app", category: "engine")
 
 /// System-wide EQ without a virtual audio driver:
 /// a Core Audio process tap captures (and mutes) everything headed to the headphones,
@@ -37,7 +37,7 @@ final class SystemEQEngine: ObservableObject {
     private var runningDevice = AudioObjectID(kAudioObjectUnknown)
     private var runningDeviceUID: String?
     private var watchedDevice = AudioObjectID(kAudioObjectUnknown)
-    private let ioQueue = DispatchQueue(label: "dev.ouvido.io", qos: .userInteractive)
+    private let ioQueue = DispatchQueue(label: "dev.maxwell.io", qos: .userInteractive)
     private var reconcileWork: DispatchWorkItem?
     private var ticks = 0
     private var silentTicks = 0
@@ -119,7 +119,7 @@ final class SystemEQEngine: ObservableObject {
 
         let tapDesc = CATapDescription(excludingProcesses: exclude, deviceUID: outputUID, stream: 0)
         tapDesc.uuid = UUID()
-        tapDesc.name = "Ouvido EQ"
+        tapDesc.name = "Maxwell EQ"
         tapDesc.isPrivate = true
         tapDesc.muteBehavior = .mutedWhenTapped
         var tap = AudioObjectID(kAudioObjectUnknown)
@@ -127,8 +127,8 @@ final class SystemEQEngine: ObservableObject {
         tapID = tap
 
         let aggregate: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Ouvido EQ",
-            kAudioAggregateDeviceUIDKey: "dev.ouvido.aggregate.\(UUID().uuidString)",
+            kAudioAggregateDeviceNameKey: "Maxwell EQ",
+            kAudioAggregateDeviceUIDKey: "dev.maxwell.aggregate.\(UUID().uuidString)",
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
@@ -254,6 +254,8 @@ final class SystemEQEngine: ObservableObject {
             AudioObjectAddPropertyListenerBlock(device, &addr, .main, listener)
         }
     }
+
+    func loadDemo() { status = .running(device: "UGREEN HiTune Max5c", sampleRate: 44_100) }
 
     func shutdown() {
         wantsRunning = false

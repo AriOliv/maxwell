@@ -1,8 +1,8 @@
 import CoreAudio
 import Foundation
-import OuvidoCore
+import MaxwellCore
 
-// Minimal test runner: `swift run OuvidoSelfTest`. Works with only the Command Line Tools.
+// Minimal test runner: `swift run MaxwellSelfTest`. Works with only the Command Line Tools.
 var failures = 0
 func check(_ ok: Bool, _ what: String, file: String = #file, line: Int = #line) {
     if ok { print("  ✓ \(what)") } else { failures += 1; print("  ✗ \(what)  (\(file.split(separator: "/").last!):\(line))") }
