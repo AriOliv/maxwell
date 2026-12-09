@@ -25,6 +25,9 @@ final class SystemEQEngine: ObservableObject {
     let processor = EQProcessor()
     let spatial = SpatialRenderer()
     @Published private(set) var spatialAvailable = true
+    /// The Max 5c is plugged in over USB-C. It then works as a USB sound card and turns
+    /// Bluetooth off, so there is no control channel: EQ and stage work, headphone controls don't.
+    @Published private(set) var connectedOverUSB = false
 
     /// Which output devices get the EQ. Default: only the Max 5c.
     var appliesToAllDevices = false { didSet { scheduleReconcile() } }
@@ -88,6 +91,13 @@ final class SystemEQEngine: ObservableObject {
     }
 
     private func reconcile() {
+        let usb = CA.objectList(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices).contains {
+            CA.transportType(of: $0) == kAudioDeviceTransportTypeUSB && Self.isTarget(name: CA.name(of: $0) ?? "")
+        }
+        if usb != connectedOverUSB {
+            connectedOverUSB = usb
+            log.info("Max 5c over USB-C: \(usb)")
+        }
         let device = CA.defaultOutputDevice
         let name = CA.name(of: device) ?? ""
         let deviceOK = device != kAudioObjectUnknown && (appliesToAllDevices || Self.isTarget(name: name))

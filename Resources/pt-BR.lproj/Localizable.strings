@@ -156,3 +156,7 @@
 "Low" = "Baixo";
 "High" = "Alto";
 "The voice that announces modes and battery on the headphones. Off silences it." = "A voz do fone que anuncia modos e bateria. Desligado a silencia.";
+
+/* USB-C */
+"Connected over USB-C · controls need Bluetooth" = "Conectado por USB-C · controles só por Bluetooth";
+"Over USB-C the headphones turn Bluetooth off, so their controls (noise, battery, settings) aren't reachable. EQ and sound stage still work. Unplug to get the controls back." = "Pelo USB-C o fone desliga o Bluetooth, então os controles dele (ruído, bateria, ajustes) ficam inacessíveis. O EQ e o palco sonoro continuam funcionando. Desconecte o cabo para ter os controles de volta.";

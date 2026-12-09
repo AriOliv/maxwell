@@ -65,22 +65,28 @@ struct Card<Content: View>: View {
 struct HeaderCard: View {
     @EnvironmentObject var model: AppModel
     var link: HeadphoneLink { model.headphones }
+    /// Plugged in over USB-C and not reachable over Bluetooth.
+    var onUSB: Bool { model.engine.connectedOverUSB && link.connection != .connected }
+    var lit: Bool { link.connection == .connected || onUSB }
 
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill(Color.accentColor.opacity(link.connection == .connected ? 0.16 : 0.07))
-                Image(systemName: "headphones")
+                Circle().fill(Color.accentColor.opacity(lit ? 0.16 : 0.07))
+                Image(systemName: onUSB ? "cable.connector" : "headphones")
                     .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(link.connection == .connected ? Color.accentColor : .secondary)
+                    .foregroundStyle(lit ? Color.accentColor : .secondary)
             }
             .frame(width: 42, height: 42)
             VStack(alignment: .leading, spacing: 2) {
                 Text(link.deviceName).font(.headline)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
+            .help(onUSB ? String(localized: "Over USB-C the headphones turn Bluetooth off, so their controls (noise, battery, settings) aren't reachable. EQ and sound stage still work. Unplug to get the controls back.") : "")
             Spacer()
-            if let battery = link.state.battery, link.connection == .connected {
+            if onUSB {
+                EmptyView()
+            } else if let battery = link.state.battery, link.connection == .connected {
                 BatteryBadge(level: battery)
             } else if link.connection == .blocked {
                 Button("Fix") { link.takeOverChannel() }
@@ -98,6 +104,7 @@ struct HeaderCard: View {
     }
 
     private var subtitle: String {
+        if onUSB { return String(localized: "Connected over USB-C · controls need Bluetooth") }
         switch link.connection {
         case .notPaired: return String(localized: "Not paired with this Mac")
         case .disconnected: return String(localized: "Not connected")

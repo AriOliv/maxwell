@@ -61,6 +61,11 @@ bring it back. This happens in the firmware: the Mac's A2DP stream keeps going w
 (checked in bluetoothd's link reports), and no volume change reaches the Mac. No command to turn
 this off is known.
 
+**USB-C:** plugged in, the headphones show up as a USB Audio device (Jieli, VID `0x3654`, PID
+`0x4A55`, 48 kHz) plus a HID interface that only sends media keys (Consumer page, input reports, no
+output or feature reports). Bluetooth turns off (connection attempts time out), and no control
+channel over USB is known.
+
 ### Noise control byte
 
 High nibble = ANC strength, low nibble = mode.

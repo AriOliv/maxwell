@@ -159,6 +159,8 @@ docs/PROTOCOL.md        everything known about the headphones' protocol
   measurements. If you have an AutoEQ file for the Max 5c, import it.
 - During calls the headphones switch to the call profile (16 kHz mono). The EQ keeps working
   but the sound is narrowband, as in any app.
+- Over USB-C the headphones become a USB sound card and turn Bluetooth off. The EQ and the sound
+  stage keep working, but the headphone controls (noise, battery, settings) need Bluetooth.
 - Maxwell controls one Max 5c. Other UGREEN models may use the same protocol but are untested.
 
 ## Roadmap
